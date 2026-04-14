@@ -1,13 +1,28 @@
 import { useState } from "react";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import { useAuth } from "../../context/AuthContext";
-
+import {
+  LayoutDashboard,
+  CalendarDays,
+  FileText,
+  CheckCircle,
+  GraduationCap,
+  Megaphone
+} from "lucide-react";
+import {
+  BookOpen,
+  School,
+  Users
+} from "lucide-react";
 const NAV = [
   { icon: "📊", label: "Overview",    path: "/dashboard/teacher" },
   { icon: "📅", label: "My Classes",  path: "/dashboard/teacher/classes" },
   { icon: "📝", label: "Assignments", path: "/dashboard/teacher/assignments" },
-  { icon: "✅", label: "Attendance",  path: "/dashboard/teacher/attendance" },
-  { icon: "🎓", label: "Students",    path: "/dashboard/teacher/students" },
+{
+  icon: <CheckCircle className="w-5 h-5 text-green-600" />,
+  label: "Attendance",
+  path: "/dashboard/teacher/attendance"
+},  { icon: "🎓", label: "Students",    path: "/dashboard/teacher/students" },
   { icon: "📢", label: "Notices",     path: "/dashboard/teacher/notices" },
 ];
 
@@ -59,7 +74,12 @@ export default function TeacherDashboard() {
     <DashboardLayout title="Teacher Dashboard" navItems={NAV}>
 
       <div style={tabBar}>
-        {[["overview","📊","Overview"],["classes","📅","My Classes"],["assignments","📝","Assignments"],["attendance","✅","Attendance"],["students","🎓","Students"],["notices","📢","Notices"]].map(([k,icon,label]) => (
+        {[["overview", LayoutDashboard, "Overview"],
+  ["classes", CalendarDays, "My Classes"],
+  ["assignments", FileText, "Assignments"],
+  ["attendance", CheckCircle, "Attendance"],
+  ["students", GraduationCap, "Students"],
+  ["notices", Megaphone, "Notices"]].map(([k,icon,label]) => (
           <button key={k} onClick={() => setTab(k)} style={tabBtn(tab === k)}>{icon} {label}</button>
         ))}
       </div>
@@ -67,12 +87,34 @@ export default function TeacherDashboard() {
       {/* ════════════════ OVERVIEW ════════════════ */}
       {tab === "overview" && (
         <>
-          <div style={grid("repeat(auto-fit,minmax(160px,1fr))", 14, 24)}>
-            <Stat icon="📚" label="Subject"         value={user.subject}       color="#059669" />
-            <Stat icon="🏫" label="Classes Assigned" value={MY_CLASSES.length} color="#2563eb" />
-            <Stat icon="👥" label="Total Students"   value={totalStudents}     color="#7c3aed" />
-            <Stat icon="📝" label="Active Tasks"     value={activeAssign}      color="#d97706" />
-          </div>
+          
+
+<div style={grid("repeat(auto-fit,minmax(160px,1fr))", 14, 24)}>
+  <Stat
+    icon={<BookOpen className="w-5 h-5 text-green-600" />}
+    label="Subject"
+    value={user.subject}
+    color="#059669"
+  />
+  <Stat
+    icon={<School className="w-5 h-5 text-blue-600" />}
+    label="Classes Assigned"
+    value={MY_CLASSES.length}
+    color="#2563eb"
+  />
+  <Stat
+    icon={<Users className="w-5 h-5 text-purple-600" />}
+    label="Total Students"
+    value={totalStudents}
+    color="#7c3aed"
+  />
+  <Stat
+    icon={<FileText className="w-5 h-5 text-orange-600" />}
+    label="Active Tasks"
+    value={activeAssign}
+    color="#d97706"
+  />
+</div>
 
           <div style={grid("1fr 1fr", 20)}>
             {/* Today's classes */}
@@ -94,8 +136,10 @@ export default function TeacherDashboard() {
 
             {/* Attendance snapshot */}
             <div style={card}>
-              <SH>✅ Today's Attendance</SH>
-              {ATTENDANCE.map((a, i) => {
+<SH className="flex items-center gap-2">
+  <CheckCircle className="w-5 h-5 text-green-600" />
+  Today's Attendance
+</SH>              {ATTENDANCE.map((a, i) => {
                 const pct = Math.round((a.present / a.total) * 100);
                 return (
                   <div key={i} style={{ padding: "10px 0", borderBottom: "1px solid #f1f5f9" }}>
@@ -203,7 +247,10 @@ export default function TeacherDashboard() {
       {/* ════════════════ ATTENDANCE ════════════════ */}
       {tab === "attendance" && (
         <div style={card}>
-          <SH>✅ Class Attendance — Today</SH>
+          <SH className="flex items-center gap-2">
+            <CheckCircle className="w-5 h-5 text-green-600" />
+            Class Attendance — Today
+          </SH>
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             {ATTENDANCE.map((a, i) => {
               const pct = Math.round((a.present / a.total) * 100);

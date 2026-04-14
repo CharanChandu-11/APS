@@ -13,7 +13,7 @@ import FacultyPage from "./pages/FacultyPage";
 import AdmissionsPage from "./pages/AdmissionsPage";
 import GalleryPage from "./pages/GalleryPage";
 import ContactPage from "./pages/ContactPage";
-
+import ProfileSettings from "./pages/dashboard/ProfileSettings";
 // Your Dashboard Components
 import StudentDashboard from "./pages/dashboard/StudentDashboard"; // Used as the shared dashboard
 import TeacherDashboard from "./pages/dashboard/TeacherDashboard";
@@ -68,7 +68,15 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
-
+      
+<Route
+  path="/dashboard/profile"
+  element={
+    <ProtectedRoute allowedRoles={["super_admin", "admin", "teacher", "employee", "parent", "student"]}>
+      <ProfileSettings />
+    </ProtectedRoute>
+  }
+/>
         {/* Teacher Dashboard */}
         <Route
           path="/dashboard/teacher"

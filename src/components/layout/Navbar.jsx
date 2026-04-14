@@ -64,7 +64,6 @@ export default function Navbar() {
               <div style={{ fontSize: 10, color: "#c9a84c", letterSpacing: 2.5, textTransform: "uppercase" }}>Kurukshetra</div>
             </div>
           </Link>
-
           {/* Desktop nav links */}
           <div style={{ display: "flex", gap: 2, alignItems: "center" }} className="desktop-nav">
             {NAV_LINKS.map((link) => (
@@ -104,6 +103,10 @@ export default function Navbar() {
                         <div style={{ display: "inline-block", background: `${ROLE_COLORS[user.role] || "#94a3b8"}15`, color: ROLE_COLORS[user.role] || "#94a3b8", fontSize: 10, padding: "2px 8px", borderRadius: 100, marginTop: 6, fontWeight: 700, fontFamily: "var(--font-body)", textTransform: "uppercase", letterSpacing: 1 }}>{user.role.replace("_", " ")}</div>
                       </div>
                       <DropdownItem icon={<LayoutDashboard size={16} />} label="My Dashboard" onClick={() => { setDropdownOpen(false); navigate(ROLE_ROUTES[user.role] || "/dashboard"); }} />
+                      
+                      {/* ADDED PROFILE NAVIGATION HERE */}
+                      <DropdownItem icon={<UserIcon size={16} />} label="My Profile" onClick={() => { setDropdownOpen(false); navigate("/dashboard/profile"); }} />
+                      
                       <div style={{ height: 1, background: "#f1f5f9" }} />
                       <DropdownItem icon={<LogOut size={16} />} label="Sign Out"     onClick={handleLogout} danger />
                     </div>
@@ -135,7 +138,7 @@ export default function Navbar() {
                 {link}
               </Link>
             ))}
-            <div style={{ marginTop: 16, display: "flex", gap: 10 }}>
+            <div style={{ marginTop: 16, display: "flex", gap: 10, flexWrap: "wrap" }}>
               {!user ? (
                 <button onClick={() => { setMenuOpen(false); setShowSignIn(true); }}
                   style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, flex: 1, background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.25)", color: "#fff", borderRadius: 10, padding: "11px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-body)" }}>
@@ -144,11 +147,18 @@ export default function Navbar() {
               ) : (
                 <>
                   <button onClick={() => { setMenuOpen(false); navigate(ROLE_ROUTES[user.role] || "/dashboard"); }}
-                    style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, flex: 1, background: "#c9a84c", border: "none", color: "#0a1628", borderRadius: 10, padding: "11px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "var(--font-body)" }}>
+                    style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, flex: 1, minWidth: "120px", background: "#c9a84c", border: "none", color: "#0a1628", borderRadius: 10, padding: "11px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "var(--font-body)" }}>
                     <LayoutDashboard size={16} /> Dashboard
                   </button>
+                  
+                  {/* ADDED PROFILE NAVIGATION FOR MOBILE HERE */}
+                  <button onClick={() => { setMenuOpen(false); navigate("/dashboard/profile"); }}
+                    style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, flex: 1, minWidth: "100px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.25)", color: "#fff", borderRadius: 10, padding: "11px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-body)" }}>
+                    <UserIcon size={16} /> Profile
+                  </button>
+
                   <button onClick={handleLogout}
-                    style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, flex: 1, background: "rgba(220,38,38,0.2)", border: "1px solid rgba(220,38,38,0.4)", color: "#fca5a5", borderRadius: 10, padding: "11px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-body)" }}>
+                    style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, flex: 1, minWidth: "100px", background: "rgba(220,38,38,0.2)", border: "1px solid rgba(220,38,38,0.4)", color: "#fca5a5", borderRadius: 10, padding: "11px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-body)" }}>
                     <LogOut size={16} /> Sign Out
                   </button>
                 </>

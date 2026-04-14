@@ -1,6 +1,7 @@
 import { useState } from "react";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import { useAuth } from "../../context/AuthContext";
+import { CheckCircle, AlertTriangle } from "lucide-react";
 
 const NAV = [
   { icon: "📊", label: "Overview",   path: "/dashboard/employee" },
@@ -80,8 +81,12 @@ export default function EmployeeDashboard() {
           <div style={grid("repeat(auto-fit,minmax(160px,1fr))", 14, 24)}>
             <Stat icon="🏢" label="Department"    value={user.department} color="#d97706" />
             <Stat icon="🎫" label="Employee ID"   value={user.empId}      color="#2563eb" />
-            <Stat icon="✅" label="Present Days"  value={`${presentDays}/${ATTENDANCE_LOG.length}`} color="#059669" />
-            <Stat icon="📋" label="Pending Tasks" value={pendingTasks}    color={pendingTasks > 2 ? "#dc2626" : "#059669"} />
+<Stat
+  icon={<CheckCircle className="w-5 h-5 text-green-600" />}
+  label="Present Days"
+  value={`${presentDays}/${ATTENDANCE_LOG.length}`}
+  color="#059669"
+/>            <Stat icon="📋" label="Pending Tasks" value={pendingTasks}    color={pendingTasks > 2 ? "#dc2626" : "#059669"} />
           </div>
 
           <div style={grid("1fr 1fr", 20)}>
@@ -220,8 +225,12 @@ export default function EmployeeDashboard() {
         <>
           <div style={grid("repeat(auto-fit,minmax(140px,1fr))", 14, 20)}>
             <Stat icon="📋" label="Total"     value={tasks.length}                         color="#2563eb" />
-            <Stat icon="✅" label="Completed" value={tasks.filter((t) =>  t.done).length}  color="#059669" />
-            <Stat icon="⏳" label="Pending"   value={tasks.filter((t) => !t.done).length}  color="#d97706" />
+<Stat
+  icon={<CheckCircle className="w-5 h-5 text-green-600" />}
+  label="Completed"
+  value={tasks.filter((t) => t.done).length}
+  color="#059669"
+/>            <Stat icon="⏳" label="Pending"   value={tasks.filter((t) => !t.done).length}  color="#d97706" />
           </div>
 
           <div style={card}>

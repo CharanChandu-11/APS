@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { LogOut, Home, ChevronLeft, ChevronRight } from "lucide-react";
+// Import the new Notification Bell!
+import NotificationBell from "./NotificationBell";
 
 const ROLE_COLORS = { student: "#1e3a8a", teacher: "#0f766e", admin: "#991b1b", employee: "#92400e" };
 const ROLE_BG     = { student: "#eff6ff", teacher: "#f0fdf4", admin: "#fef2f2",  employee: "#fffbeb" };
@@ -88,7 +90,12 @@ export default function DashboardLayout({ title, navItems, activeTab, onNavClick
               {new Date().toLocaleDateString("en-IN", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
             </div>
           </div>
+          
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            
+            {/* 🔔 NEW NOTIFICATION BELL MOUNTED HERE */}
+            <NotificationBell />
+
             <div style={{ background: bg, border: `1px solid ${color}30`, borderRadius: 6, padding: "8px 16px", display: "flex", alignItems: "center", gap: 10 }}>
               <span style={{ fontSize: 16 }}>{user.avatar}</span>
               <div>
@@ -113,4 +120,4 @@ export default function DashboardLayout({ title, navItems, activeTab, onNavClick
       </div>
     </div>
   );
-}
+}   

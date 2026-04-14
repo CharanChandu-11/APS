@@ -1,13 +1,24 @@
 import { useState } from "react";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import { useAuth } from "../../context/AuthContext";
-import { BarChart2, Calendar, FileText, TrendingUp, Bell } from "lucide-react";
+import { useStudentData } from "../../hooks/useStudentData";
+import { 
+  BarChart2, Calendar, FileText, TrendingUp, Bell, 
+  User, ClipboardCheck, CreditCard, BookOpen, Bus, Home
+} from "lucide-react"; 
 
-import Overview from "./Overview";
-import Timetable from "./Timetable";
-import Homework from "./Homework";
-import Results from "./Results";
-import Notices from "./Notices";
+// Import all your tab components!
+import Overview from "./StudentComponents/Overview";
+import Timetable from "./StudentComponents/Timetable";
+import Homework from "./StudentComponents/Homework";
+import Results from "./StudentComponents/Results";
+import Notices from "./StudentComponents/Notices";
+import Profile from "./StudentComponents/Profile";
+import Attendance from "./StudentComponents/Attendance";
+import Fees from "./StudentComponents/Fees";
+import Library from "./StudentComponents/Library";
+import Transport from "./StudentComponents/Transport";
+import Hostel from "./StudentComponents/Hostel";
 
 // --- Constants & Data ---
 export const fonts = {
@@ -21,61 +32,17 @@ export const PRIORITY = {
   low:    { bg: "#f0fdf4", border: "#bbf7d0", text: "#166534", label: "Low"    },
 };
 
-// Inside StudentDashboard.jsx
-
-export const TIMETABLE = {
-  Monday: [
-    { time: "8:00–8:45", sub: "Mathematics", teacher: "Mr. Ramesh Kumar", room: "101", color: "#1e3a8a" },
-    { time: "8:45–9:30", sub: "Physics", teacher: "Mrs. Priya Malhotra", room: "Lab-1", color: "#0f766e" },
-    { time: "9:30–10:15", sub: "English", teacher: "Mrs. Kavita Singh", room: "103", color: "#7f1d1d" },
-  ],
-  Tuesday: [
-    { time: "8:00–8:45", sub: "English", teacher: "Mrs. Kavita Singh", room: "103", color: "#7f1d1d" },
-    { time: "8:45–9:30", sub: "Mathematics", teacher: "Mr. Ramesh Kumar", room: "101", color: "#1e3a8a" },
-  ],
-  Wednesday: [
-     { time: "8:00–8:45", sub: "Chemistry", teacher: "Mrs. Priya Malhotra", room: "Lab-2", color: "#3f6212" },
-     { time: "8:45–9:30", sub: "Mathematics", teacher: "Mr. Ramesh Kumar", room: "101", color: "#1e3a8a" },
-  ],
-  Thursday: [
-    { time: "8:00–8:45", sub: "History", teacher: "Mr. Deepak Sharma", room: "106", color: "#9a3412" },
-    { time: "8:45–9:30", sub: "Mathematics", teacher: "Mr. Ramesh Kumar", room: "101", color: "#1e3a8a" },
-  ],
-  // 👇 MAKE SURE FRIDAY IS DEFINED HERE 👇
-  Friday: [
-    { time: "8:00–8:45",   sub: "Mathematics",  teacher: "Mr. Ramesh Kumar",    room: "101",       color: "#1e3a8a" },
-    { time: "8:45–9:30",   sub: "Chemistry",    teacher: "Mrs. Priya Malhotra", room: "Lab-2",     color: "#3f6212" },
-    { time: "9:30–10:15",  sub: "English",      teacher: "Mrs. Kavita Singh",   room: "103",       color: "#7f1d1d" },
-    { time: "10:30–11:15", sub: "Computer Sc.", teacher: "Ms. Ritu Arora",      room: "Comp-1",    color: "#334155" },
-    { time: "11:15–12:00", sub: "Physics",      teacher: "Mrs. Priya Malhotra", room: "Lab-1",     color: "#0f766e" },
-    { time: "12:45–1:30",  sub: "Assembly",     teacher: "All Staff",           room: "Auditorium",color: "#b45309" },
-  ],
-  Saturday: [
-    { time: "8:00–8:45", sub: "PE / Sports", teacher: "Mr. Vikram Bhatt", room: "Ground", color: "#475569" },
-  ],
-};
 export const NAV = [
-  { icon: <BarChart2 size={18} />,  label: "Overview",  id: "overview" },
-  { icon: <Calendar size={18} />,   label: "Timetable", id: "timetable" },
-  { icon: <FileText size={18} />,   label: "Homework",  id: "homework" },
-  { icon: <TrendingUp size={18} />, label: "Results",   id: "results" },
-  { icon: <Bell size={18} />,       label: "Notices",   id: "notices" },
-];
-const INITIAL_HOMEWORK = [
-  { id: 1, subject: "Mathematics", title: "Chapter 4 – Quadratic Equations", due: "2026-03-15", priority: "high", done: false, teacher: "Mr. Ramesh Kumar", desc: "Complete questions 1–12." },
-  { id: 2, subject: "Physics", title: "Numericals: Laws of Motion", due: "2026-03-14", priority: "high", done: false, teacher: "Mrs. Priya Malhotra", desc: "Solve all 8 numericals." },
-  { id: 4, subject: "Chemistry", title: "Lab Report: Acid-Base Titration", due: "2026-03-13", priority: "high", done: true, teacher: "Mrs. Priya Malhotra", desc: "Submit complete lab report." },
-];
-
-export const RESULTS = [
-  { subject: "Mathematics", mid: 88, grade: "A" },
-  { subject: "Physics", mid: 82, grade: "A" },
-  { subject: "Chemistry", mid: 76, grade: "B+" },
-];
-
-export const NOTICES = [
-  { title: "Annual Sports Day – March 25", date: "2026-03-10", from: "Principal" },
-  { title: "Board Exam Schedule Released", date: "2026-03-05", from: "Exam Cell" },
+  { icon: <BarChart2 size={18} />,      label: "Overview",       id: "overview" },
+  { icon: <User size={18} />,           label: "Profile",        id: "profile" },
+  { icon: <ClipboardCheck size={18} />, label: "Attendance",     id: "attendance" },
+  { icon: <Calendar size={18} />,       label: "Timetable",      id: "timetable" },
+  { icon: <FileText size={18} />,       label: "Homework",       id: "homework" },
+  { icon: <TrendingUp size={18} />,     label: "Exams & Results",id: "results" },
+  { icon: <CreditCard size={18} />,     label: "Fees",           id: "fees" },
+  { icon: <BookOpen size={18} />,       label: "Library",        id: "library" },
+  { icon: <Bus size={18} />,            label: "Transport",      id: "transport" },
+  { icon: <Home size={18} />,           label: "Hostel",         id: "hostel" },
 ];
 
 export const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -89,12 +56,11 @@ export const grid = (cols, gap, mb = 0) => ({ display: "grid", gridTemplateColum
 export function Stat({ icon: Icon, label, value, color }) {
   return (
     <div style={{ background: "#fff", borderRadius: 6, padding: "20px 24px", border: "1px solid #e2e8f0", boxShadow: "0 1px 3px rgba(0,0,0,0.05)", display: "flex", alignItems: "center", gap: 16 }}>
-      <div style={{ width: 44, height: 44, borderRadius: 6, background: `${color}15`, color: color, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ width: 44, height: 44, borderRadius: 6, background: `${color}15`, color: color, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
         <Icon size={24} />
       </div>
       <div>
         <div style={{ fontSize: 12, color: "#64748b", fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 4 }}>{label}</div>
-        {/* Changed fontFamily to body/normal font below */}
         <div style={{ fontSize: 24, fontWeight: 700, color, fontFamily: fonts.body, lineHeight: 1 }}>{value}</div>
       </div>
     </div>
@@ -121,43 +87,56 @@ export function Col({ label, value, color, bold }) {
   return (
     <div style={{ minWidth: 100 }}>
       <div style={{ fontSize: 11, color: "#64748b", fontWeight: 600, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 4 }}>{label}</div>
-      <div style={{ fontSize: 14, fontWeight: bold ? 600 : 400, color: color || "#0f172a" }}>{value}</div>
+      <div style={{ fontSize: 14, fontWeight: bold ? 600 : 400, color: color || "#0f172a" }}>{value || "—"}</div>
     </div>
   );
 }
 
+// ══════════════════════════════════════════════════════════════════════════
+// MAIN COMPONENT
+// ══════════════════════════════════════════════════════════════════════════
+
 export default function StudentDashboard() {
   const { user } = useAuth();
   const [tab, setTab] = useState("overview");
-  const [homework, setHomework] = useState(INITIAL_HOMEWORK);
   const [activeDay, setActiveDay] = useState(todayKey);
 
-  const toggleHW = (id) => setHomework((p) => p.map((h) => h.id === id ? { ...h, done: !h.done } : h));
-  
-  const pending = homework.filter((h) => !h.done).length;
-  const avgScore = Math.round(RESULTS.reduce((a, r) => a + r.mid, 0) / RESULTS.length);
-  const todayList = TIMETABLE[activeDay] || [];
+  const { 
+    overview, timetable: liveTimetable, homework: liveHomework, results: liveResults,
+    profile, attendance, fees, library, transport, hostel,
+    loading 
+  } = useStudentData();
 
-  const navItems = [
-    { icon: <BarChart2 size={18} />, label: "Overview",   id: "overview" },
-    { icon: <Calendar size={18} />,  label: "Timetable",  id: "timetable" },
-    { icon: <FileText size={18} />,  label: "Homework",   id: "homework" },
-    { icon: <TrendingUp size={18} />,label: "Results",    id: "results" },
-    { icon: <Bell size={18} />,      label: "Notices",    id: "notices" },
-  ];
+  const [localHW, setLocalHW] = useState([]);
+  
+  if (liveHomework?.homework?.length > 0 && localHW.length === 0) {
+    setLocalHW(liveHomework.homework); 
+  }
+
+  const toggleHW = (id) => setLocalHW((p) => p.map((h) => h.id === id ? { ...h, done: !h.done } : h));
+
+  // ── THE FIX: Fallback for Today's Timetable ──
+  // If overview.today_timetable is empty, we manually extract today's slots from liveTimetable
+  const currentDayKey = todayKey.toLowerCase();
+  const fallbackTodayClasses = liveTimetable?.[currentDayKey]?.slots || [];
+  
+  const dashboardOverview = {
+    ...overview,
+    today_timetable: overview?.today_timetable?.length > 0 ? overview.today_timetable : fallbackTodayClasses
+  };
 
   return (
-<DashboardLayout 
+    <DashboardLayout 
       title="Student Dashboard" 
       navItems={NAV} 
-      activeTab={tab}           // <--- Add this
-      onNavClick={setTab}       // <--- Add this
+      activeTab={tab} 
+      onNavClick={setTab} 
     >
       <div style={{ fontFamily: fonts.body, color: "#1e293b", maxWidth: "1200px", margin: "0 auto" }}>
         
         {/* Tab bar */}
         <div style={{ display: "flex", gap: 12, marginBottom: 32, flexWrap: "wrap", borderBottom: "1px solid #e2e8f0", paddingBottom: 16 }}>
-          {navItems.map((item) => {
+          {NAV.map((item) => {
             const active = tab === item.id;
             return (
               <button 
@@ -172,11 +151,24 @@ export default function StudentDashboard() {
         </div>
 
         {/* Dynamic Component Rendering */}
-        {tab === "overview" && <Overview user={user} pending={pending} avgScore={avgScore} todayList={todayList} activeDay={activeDay} homework={homework} toggleHW={toggleHW} setTab={setTab} />}
-        {tab === "timetable" && <Timetable user={user} activeDay={activeDay} setActiveDay={setActiveDay} />}
-        {tab === "homework" && <Homework homework={homework} toggleHW={toggleHW} />}
-        {tab === "results" && <Results avgScore={avgScore} />}
-        {tab === "notices" && <Notices />}
+        {loading ? (
+          <div style={{ padding: "40px", textAlign: "center", color: "#94a3b8" }}>Loading your dashboard...</div>
+        ) : (
+          <>
+            {/* Notice we pass dashboardOverview instead of overview here! */}
+            {tab === "overview" && <Overview user={user} overview={dashboardOverview} homework={localHW} toggleHW={toggleHW} setTab={setTab} />}
+            {tab === "timetable" && <Timetable user={user} activeDay={activeDay} setActiveDay={setActiveDay} liveTimetable={liveTimetable} />}
+            {tab === "homework" && <Homework homework={localHW} stats={liveHomework?.stats} toggleHW={toggleHW} />}
+            {tab === "results" && <Results results={liveResults} avgScore={overview?.performance_summary?.average_percentage || 0} />}
+            {tab === "notices" && <Notices />}
+            {tab === "profile" && <Profile user={user} profile={profile} />}
+            {tab === "attendance" && <Attendance attendance={attendance} overview={overview} />}
+            {tab === "fees" && <Fees fees={fees} />}
+            {tab === "library" && <Library library={library} />}
+            {tab === "transport" && <Transport transport={transport} />}
+            {tab === "hostel" && <Hostel hostel={hostel} />}
+          </>
+        )}
 
       </div>
     </DashboardLayout>

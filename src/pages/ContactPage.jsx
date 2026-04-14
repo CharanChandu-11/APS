@@ -3,7 +3,9 @@ import PageHero from "../components/ui/PageHero";
 import { Section, Container } from "../components/ui";
 import { useInView } from "../hooks/useInView";
 import { useSchoolInfo } from "../data/constants";
+import { usePublicForms } from "../hooks/usePublicForms"; // NEW HOOK
 import { MapPin, Phone, Mail, Clock, Send } from "lucide-react";
+import { CheckCircle, AlertTriangle } from "lucide-react";
 
 const DEPARTMENTS = [
   { name: "Admissions Office",  phone: "+91-1744-220910", email: "admissions@aggarsainpublicschool.ac.in" },
@@ -15,9 +17,12 @@ const DEPARTMENTS = [
 export default function ContactPage() {
   const [ref, inView] = useInView();
   const { SCHOOL_INFO } = useSchoolInfo();
+  
+  // Bring in our API form hook
+  const { submitContact, loading, status } = usePublicForms();
+  
   const [form, setForm] = useState({ name: "", phone: "", email: "", subject: "", message: "" });
 
-  // Moved CONTACT_ITEMS inside the component so it can access SCHOOL_INFO from the hook
   const CONTACT_ITEMS = [
     { icon: <MapPin size={24} color="#c9a84c" />, label: "Address",      value: SCHOOL_INFO.address },
     { icon: <Phone size={24} color="#c9a84c" />,  label: "Phone",        value: SCHOOL_INFO.phone },
@@ -26,7 +31,18 @@ export default function ContactPage() {
   ];
 
   const handleChange = (e) => setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
-  const handleSubmit = (e) => { e.preventDefault(); alert("Message sent! We'll get back to you within 24 hours."); };
+  
+  const handleSubmit = async (e) => { 
+    e.preventDefault(); 
+    
+    // Call the API
+    const isSuccess = await submitContact(form);
+    
+    // Clear the form only if it successfully sent
+    if (isSuccess) {
+      setForm({ name: "", phone: "", email: "", subject: "", message: "" });
+    }
+  };
 
   return (
     <main style={{ background: "#f8faff" }}>
@@ -84,21 +100,52 @@ export default function ContactPage() {
               {/* Message form */}
               <div style={{ background: "#fff", borderRadius: 16, padding: 28, border: "1px solid #e2e8f0" }}>
                 <h4 style={{ fontFamily: "var(--font-display)", fontSize: 18, color: "#0a1628", marginBottom: 20 }}>Send a Message</h4>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
-                  <input name="name"  placeholder="Your Name"    value={form.name}  onChange={handleChange} style={inputStyle} />
-                  <input name="phone" placeholder="Phone Number" value={form.phone} onChange={handleChange} style={inputStyle} />
-                </div>
-                <input name="email"   placeholder="Email Address" value={form.email}   onChange={handleChange} style={{ ...inputStyle, marginBottom: 12 }} />
-                <input name="subject" placeholder="Subject"       value={form.subject} onChange={handleChange} style={{ ...inputStyle, marginBottom: 12 }} />
-                <textarea name="message" placeholder="Your message..." rows={4} value={form.message} onChange={handleChange}
-                  style={{ ...inputStyle, resize: "vertical", marginBottom: 14 }}
-                />
-                <button onClick={handleSubmit} style={submitBtn}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = "#1e3260")}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = "#0a1628")}
-                >
-                  Send Message <Send size={16} />
-                </button>
+                
+                <form onSubmit={handleSubmit}>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
+                    <input name="name"  placeholder="Your Name"    value={form.name}  onChange={handleChange} required style={inputStyle} />
+                    <input name="phone" placeholder="Phone Number" value={form.phone} onChange={handleChange} required style={inputStyle} />
+                  </div>
+                  <input name="email"   placeholder="Email Address" value={form.email}   onChange={handleChange} required type="email" style={{ ...inputStyle, marginBottom: 12 }} />
+                  <input name="subject" placeholder="Subject"       value={form.subject} onChange={handleChange} required style={{ ...inputStyle, marginBottom: 12 }} />
+                  <textarea name="message" placeholder="Your message..." rows={4} value={form.message} onChange={handleChange} required
+                    style={{ ...inputStyle, resize: "vertical", marginBottom: 14 }}
+                  />
+                  
+                 <div style={{ 
+  padding: "12px 16px", 
+  marginBottom: "16px", 
+  borderRadius: "8px", 
+  fontSize: "13px", 
+  fontWeight: 600,
+  color: status.type === "success" ? "#15803d" : "#b91c1c",
+  background: status.type === "success" ? "#f0fdf4" : "#fef2f2",
+  border: `1px solid ${status.type === "success" ? "#bbf7d0" : "#fecaca"}`,
+  display: "flex",
+  alignItems: "center",   // 🔥 THIS FIXES VERTICAL ALIGNMENT
+  gap: "6px"
+}}>
+  {status.type === "success" ? (
+    <CheckCircle size={18} />
+  ) : (
+    <AlertTriangle size={18} />
+  )}
+  <span>{status.message}</span>
+</div>
+                  <button 
+                    type="submit" 
+                    disabled={loading}
+                    style={{ 
+                      ...submitBtn, 
+                      opacity: loading ? 0.7 : 1, 
+                      cursor: loading ? "not-allowed" : "pointer" 
+                    }}
+                    onMouseEnter={(e) => { if(!loading) e.currentTarget.style.background = "#1e3260" }}
+                    onMouseLeave={(e) => { if(!loading) e.currentTarget.style.background = "#0a1628" }}
+                  >
+                    {loading ? "Sending Message..." : <>Send Message <Send size={16} /></>}
+                  </button>
+                </form>
               </div>
             </div>
           </div>
@@ -111,4 +158,4 @@ export default function ContactPage() {
 }
 
 const inputStyle = { display: "block", width: "100%", padding: "12px 15px", borderRadius: 10, border: "1px solid #e2e8f0", fontSize: 14, fontFamily: "var(--font-body)", outline: "none", background: "#fafafa", boxSizing: "border-box" };
-const submitBtn = { display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", background: "#0a1628", color: "#fff", border: "none", borderRadius: 10, padding: "14px", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "var(--font-body)", transition: "background 0.2s" };
+const submitBtn = { display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", background: "#0a1628", color: "#fff", border: "none", borderRadius: 10, padding: "14px", fontSize: 14, fontWeight: 700, fontFamily: "var(--font-body)", transition: "background 0.2s" };

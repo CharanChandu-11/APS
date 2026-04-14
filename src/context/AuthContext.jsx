@@ -2,63 +2,90 @@ import { createContext, useContext, useState, useEffect } from "react";
 
 const AuthContext = createContext(null);
 
-// ── Helpers ──────────────────────────────────────────────────────────────────
 const USER_KEY = "aps_user";
 const TOKEN_KEY = "aps_token";
 
-function loadUser() {
-  try {
-    const raw = localStorage.getItem(USER_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-// ── Exactly seeded users from your Laravel Database for quick demo login ──
-export const SEEDED_USERS = [
-  { role: "super_admin", login: "superadmin", password: "password", name: "Super Admin" },
-  { role: "admin",       login: "admin",      password: "password", name: "School Admin" },
-  { role: "teacher",     login: "teacher",    password: "password", name: "John Teacher" },
-  { role: "employee",    login: "employee",   password: "password", name: "Jane Employee" },
-  { role: "parent",      login: "father",     password: "password", name: "Robert Parent" },
-  { role: "student",     login: "student",    password: "password", name: "Tom Student" },
-];
-
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(loadUser);
-  const [loading, setLoading] = useState(false);
+  // Start with loading true so the app doesn't flash unauthenticated state
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const API_BASE = "https://school.kgit.in/api/v1";
+
+  // API 1: GET /auth/user (Run on initial load to verify token)
+  useEffect(() => {
+    const checkAuth = async () => {
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE}/auth/user`, {
+          method: "GET",
+          headers: {
+            "Accept": "application/json",
+            "Authorization": `Bearer ${token}` // Critical for protected routes
+          }
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          // Refresh local storage with latest data
+          const freshUser = {
+            id: data.data.id,
+            name: data.data.name,
+            email: data.data.email,
+            username: data.data.username,
+            role: data.data.user_type,
+            avatar: data.data.name.charAt(0).toUpperCase(),
+            phone: data.data.phone || "",
+            address: data.data.address || ""
+          };
+          setUser(freshUser);
+          localStorage.setItem(USER_KEY, JSON.stringify(freshUser));
+        } else {
+          // Token is invalid/expired
+          logoutLocalOnly();
+        }
+      } catch (err) {
+        console.error("Auth check failed:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkAuth();
+  }, []);
 
   const login = async (loginIdentifier, password) => {
     setError("");
     setLoading(true);
 
     try {
-      // Pointing to your Laravel API endpoint
-      const response = await fetch("https://school.kgit.in/api/v1/auth/login", {
+      const response = await fetch(`${API_BASE}/auth/login`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({ login: loginIdentifier, password }),
       });
 
       const data = await response.json();
 
       if (response.ok && data.token) {
-        // Format the API user data to match frontend expectations
         const loggedInUser = {
           id: data.user.id,
           name: data.user.name,
           email: data.user.email,
           username: data.user.username,
-          role: data.user.user_type, // "super_admin", "admin", "teacher", etc.
+          role: data.user.user_type,
           avatar: data.user.name.charAt(0).toUpperCase(),
+          phone: data.user.phone || "",
+          address: data.user.address || ""
         };
 
-        // Save to state and local storage
         setUser(loggedInUser);
         localStorage.setItem(TOKEN_KEY, data.token);
         localStorage.setItem(USER_KEY, JSON.stringify(loggedInUser));
@@ -78,15 +105,37 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const logout = () => {
+  // Helper to clear frontend state instantly
+  const logoutLocalOnly = () => {
     setUser(null);
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
   };
 
+  // API 2: POST /auth/logout
+  const logout = async () => {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) {
+      try {
+        await fetch(`${API_BASE}/auth/logout`, {
+          method: "POST",
+          headers: {
+            "Accept": "application/json",
+            "Authorization": `Bearer ${token}`
+          }
+        });
+      } catch (err) {
+        console.error("Logout request failed", err);
+      }
+    }
+    // Always clear frontend state, even if the API call fails
+    logoutLocalOnly();
+  };
+
+  // Expose setUser so the Profile page can update context without a full reload
   return (
-    <AuthContext.Provider value={{ user, login, logout, error, setError, loading }}>
-      {children}
+    <AuthContext.Provider value={{ user, setUser, login, logout, error, setError, loading }}>
+      {!loading && children}
     </AuthContext.Provider>
   );
 }

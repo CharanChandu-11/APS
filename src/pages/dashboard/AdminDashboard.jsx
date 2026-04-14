@@ -1,6 +1,7 @@
 import { useState } from "react";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import { useAuth } from "../../context/AuthContext";
+import { useDashboardData } from "../../hooks/useDashboardData";
 
 const NAV = [
   { icon: "📊", label: "Overview",   path: "/dashboard/admin" },
@@ -21,7 +22,7 @@ const ADMISSIONS = [
 ];
 
 const FACULTY_LIST = [
-  { name: "Mr. Ramesh Kumar",   dept: "Mathematics", role: "HOD",     exp: "20 yrs", status: "active" },
+  { name: "Mr. Ramesh Kumar",  dept: "Mathematics", role: "HOD",     exp: "20 yrs", status: "active" },
   { name: "Mrs. Priya Malhotra",dept: "Science",     role: "HOD",     exp: "18 yrs", status: "active" },
   { name: "Mrs. Kavita Singh",  dept: "Languages",   role: "HOD",     exp: "16 yrs", status: "active" },
   { name: "Mr. Deepak Sharma",  dept: "Commerce",    role: "Teacher", exp: "14 yrs", status: "active" },
@@ -55,7 +56,10 @@ export default function AdminDashboard() {
   const { user } = useAuth();
   const [tab, setTab] = useState("overview");
   const [notice, setNotice] = useState({ title: "", audience: "All", message: "" });
-
+  
+  // Connect to the Live API Hook
+  const { stats, loading } = useDashboardData();
+  
   const totalCollected = FEE_DATA.reduce((a, f) => a + f.collected, 0);
   const totalDue       = FEE_DATA.reduce((a, f) => a + f.due, 0);
 
@@ -71,14 +75,20 @@ export default function AdminDashboard() {
       {/* ════════════════ OVERVIEW ════════════════ */}
       {tab === "overview" && (
         <>
-          <div style={grid("repeat(auto-fit,minmax(160px,1fr))", 16, 24)}>
-            <Stat icon="👥" label="Total Students"  value="1,247"  color="#2563eb" sub="+12 this month"   />
-            <Stat icon="👨‍🏫" label="Teaching Staff"  value="84"     color="#059669" sub="All active"       />
-            <Stat icon="🏫" label="Classes Today"   value="38"     color="#7c3aed" sub="Running now"      />
-            <Stat icon="💰" label="Fees Collected"  value="₹10.2L" color="#d97706" sub="This month"       />
-            <Stat icon="📝" label="New Admissions"  value="47"     color="#dc2626" sub="2026–27 so far"   />
-            <Stat icon="⚠️" label="Pending Actions" value="3"      color="#f59e0b" sub="Needs attention"  />
-          </div>
+          {loading ? (
+            <div style={{ padding: "40px", textAlign: "center", color: "#94a3b8", fontFamily: "var(--font-body)" }}>
+              Loading live stats...
+            </div>
+          ) : (
+            <div style={grid("repeat(auto-fit,minmax(160px,1fr))", 16, 24)}>
+              <Stat icon="👥" label="Total Students"  value={stats?.total_students || "0"}  color="#2563eb" sub="Active"   />
+              <Stat icon="👨‍🏫" label="Teaching Staff"  value={stats?.total_teachers || "0"}  color="#059669" sub="Active"       />
+              <Stat icon="🏫" label="Classes Today"   value={stats?.classes_today || "0"}   color="#7c3aed" sub="Running now"      />
+              <Stat icon="💰" label="Fees Collected"  value={stats?.fees_collected ? `₹${stats.fees_collected}` : "₹0"} color="#d97706" sub="This month"       />
+              <Stat icon="📝" label="New Admissions"  value={stats?.new_admissions || "0"}  color="#dc2626" sub="Pending"   />
+              <Stat icon="⚠️" label="Pending Actions" value={stats?.pending_actions || "0"} color="#f59e0b" sub="Needs attention"  />
+            </div>
+          )}
 
           <div style={grid("1.2fr 1fr", 20)}>
             {/* Recent admissions */}

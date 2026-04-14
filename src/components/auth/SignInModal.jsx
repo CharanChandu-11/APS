@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth, SEEDED_USERS } from "../../context/AuthContext";
+import { useAuth } from "../../context/AuthContext";
 
-// Shared routing logic
 const ROLE_ROUTES = {
   super_admin: "/dashboard",
   admin:       "/dashboard",
@@ -14,6 +13,16 @@ const ROLE_ROUTES = {
 
 const ROLE_COLORS = { super_admin: "#4c1d95", admin: "#dc2626", teacher: "#059669", employee: "#d97706", parent: "#0891b2", student: "#2563eb" };
 const ROLE_ICONS  = { super_admin: "👑", admin: "👨‍💼", teacher: "👨‍🏫", employee: "👨‍💻", parent: "👨‍👩‍👦", student: "🧑‍🎓" };
+
+// ── TEST CREDENTIALS KEPT HERE FOR EASY ACCESS ──
+const SEEDED_USERS = [
+  { role: "super_admin", login: "superadmin", password: "password", name: "Super Admin" },
+  { role: "admin",       login: "admin",      password: "password", name: "School Admin" },
+  { role: "teacher",     login: "teacher",    password: "password", name: "John Teacher" },
+  { role: "employee",    login: "employee",   password: "password", name: "Jane Employee" },
+  { role: "parent",      login: "father",     password: "password", name: "Robert Parent" },
+  { role: "student",     login: "student",    password: "password", name: "Tom Student" },
+];
 
 export default function SignInModal({ onClose }) {
   const { login, error, setError } = useAuth();
@@ -30,6 +39,8 @@ export default function SignInModal({ onClose }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    
+    // Calls the REAL backend API from AuthContext
     const result = await login(form.loginId, form.password);
     setLoading(false);
     
@@ -39,6 +50,7 @@ export default function SignInModal({ onClose }) {
     }
   };
 
+  // Auto-fills the form for testing!
   const fillSample = (u) => {
     setError("");
     setForm({ loginId: u.login, password: u.password });
@@ -78,10 +90,10 @@ export default function SignInModal({ onClose }) {
 
         <div style={{ padding: "24px 32px 28px", maxHeight: "70vh", overflowY: "auto" }}>
           
-          {/* Quick login buttons matching Database Seeds */}
+          {/* Quick login buttons for testing */}
           <div style={{ marginBottom: 20 }}>
             <div style={{ fontSize: 11, color: "#94a3b8", fontFamily: "var(--font-body)", letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 10 }}>
-              Quick Login (Database Seeds)
+              Quick Login (Testing)
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
               {SEEDED_USERS.map((sample) => {
